@@ -1,0 +1,42 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="card shadow" style="width: 420px;">
+        <div class="card-body p-4">
+            <h2 class="text-center text-danger mb-4">Login</h2>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger">@ViewBag.Error</div>
+            }
+
+            <form asp-action="Login" asp-controller="User" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input name="username" class="form-control" placeholder="Enter username" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input name="password" type="password" class="form-control" placeholder="Enter password" required />
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-danger">Login</button>
+                </div>
+            </form>
+
+            <div class="mt-3 text-center">
+                <p class="mb-1">
+                    Don't have an account?
+                    <a asp-controller="User" asp-action="Register" class="text-danger">Sign Up</a>
+                </p>
+                <small class="text-muted">Admin login: admin / Admin@123</small>
+            </div>
+        </div>
+    </div>
+</div>

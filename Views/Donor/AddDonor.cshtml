@@ -1,0 +1,114 @@
+﻿@model Blood_Bank.Models.DonorModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h2 class="mb-4 text-danger">Complete Donor Profile</h2>
+                    <p class="text-muted">
+                        Fill your donor details carefully. If you have donated before, provide your last donation date.
+                    </p>
+
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                    <form asp-action="AddDonor" asp-controller="Donor" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="Name" class="form-label">Full Name</label>
+                            <input asp-for="Name" class="form-control" placeholder="Enter full name" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Age" class="form-label">Age</label>
+                            <input asp-for="Age" type="number" class="form-control" placeholder="Enter age" />
+                            <span asp-validation-for="Age" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Gender" class="form-label">Gender</label>
+                            <select asp-for="Gender" class="form-select">
+                                <option value="">Select gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                            <span asp-validation-for="Gender" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="BloodGroup" class="form-label">Blood Group</label>
+                            <select asp-for="BloodGroup" class="form-select">
+                                <option value="">Select blood group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                            <span asp-validation-for="BloodGroup" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MobileNumber" class="form-label">Mobile Number</label>
+                            <input asp-for="MobileNumber" class="form-control" placeholder="Enter 10-digit mobile number" />
+                            <span asp-validation-for="MobileNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="City" class="form-label">City</label>
+                            <input asp-for="City" class="form-control" placeholder="Enter your city" />
+                            <span asp-validation-for="City" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="HasDonatedBefore" class="form-label">Have you donated blood before?</label>
+                            <select asp-for="HasDonatedBefore" class="form-select" id="hasDonatedBefore">
+                                <option value="">Select option</option>
+                                <option value="true">Yes</option>
+                                <option value="false">No</option>
+                            </select>
+                            <span asp-validation-for="HasDonatedBefore" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3" id="lastDonationDateGroup" style="display:none;">
+                            <label asp-for="LastDonationDate" class="form-label">Last Donation Date</label>
+                            <input asp-for="LastDonationDate" type="date" class="form-control" />
+                            <span asp-validation-for="LastDonationDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-danger">Save Donor Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const donationSelect = document.getElementById("hasDonatedBefore");
+        const lastDonationGroup = document.getElementById("lastDonationDateGroup");
+
+        function toggleLastDonationDate() {
+            if (donationSelect.value === "true") {
+                lastDonationGroup.style.display = "block";
+            } else {
+                lastDonationGroup.style.display = "none";
+            }
+        }
+
+        donationSelect.addEventListener("change", toggleLastDonationDate);
+        window.addEventListener("load", toggleLastDonationDate);
+    </script>
+}

@@ -1,0 +1,72 @@
+﻿@model IEnumerable<Blood_Bank.Models.BloodRequest>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger">My Blood Requests</h2>
+        <a asp-controller="Seekers" asp-action="Index" class="btn btn-danger">New Request</a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">You have not submitted any blood requests yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-danger text-center">
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Patient Name</th>
+                        <th>Type</th>
+                        <th>Hospital</th>
+                        <th>Blood Group</th>
+                        <th>Units</th>
+                        <th>Status</th>
+                        <th>Request Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var displayStatus = item.Status;
+                        var badgeClass = "bg-secondary";
+
+                        if (item.Status == "Pending")
+                        {
+                            displayStatus = "Pending";
+                            badgeClass = "bg-warning text-dark";
+                        }
+                        else if (item.Status == "Approved")
+                        {
+                            displayStatus = "Fulfilled";
+                            badgeClass = "bg-success";
+                        }
+                        else if (item.Status == "Rejected")
+                        {
+                            displayStatus = "Rejected";
+                            badgeClass = "bg-danger";
+                        }
+
+                        <tr>
+                            <td>@item.BloodRequestId</td>
+                            <td>@item.PatientName</td>
+                            <td>@item.RequestType</td>
+                            <td>@(string.IsNullOrWhiteSpace(item.HospitalName) ? "N/A" : item.HospitalName)</td>
+                            <td>@item.BloodGroup</td>
+                            <td>@item.UnitsRequired</td>
+                            <td>
+                                <span class="badge @badgeClass">@displayStatus</span>
+                            </td>
+                            <td>@item.RequestDate.ToString("dd MMM yyyy hh:mm tt")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

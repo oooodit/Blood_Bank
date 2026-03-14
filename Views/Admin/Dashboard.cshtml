@@ -1,0 +1,123 @@
+﻿@using Blood_Bank.Models
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var bloodStock = ViewData["BloodStock"] as List<BloodStock> ?? new List<BloodStock>();
+}
+
+<div class="container-fluid">
+
+    <!-- Breadcrumb -->
+    <div class="card shadow-none mb-4">
+        <div class="card-body d-sm-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Blood Bank Dashboard</h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="#" class="text-primary text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Top Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <img src="https://cdn-icons-png.flaticon.com/128/4076/4076913.png" height="55" alt="Donors" />
+                    <div>
+                        <div class="small">Total Donors</div>
+                        <h2 class="mb-0">@ViewData["TotalDonors"]</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <img src="https://cdn-icons-png.flaticon.com/128/17271/17271228.png" height="55" alt="Units" />
+                    <div>
+                        <div class="small">Total Blood Units</div>
+                        <h2 class="mb-0">@ViewData["TotalUnits"]</h2>
+                        <small class="opacity-75">Live from stock</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <img src="https://cdn-icons-png.flaticon.com/128/5096/5096364.png" height="55" alt="Camps" />
+                    <div>
+                        <div class="small">Total Camps</div>
+                        <h2 class="mb-0">@ViewData["TotalCamps"]</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="card bg-danger text-white h-100">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <img src="https://cdn-icons-png.flaticon.com/128/15875/15875439.png" height="55" alt="Requests" />
+                    <div>
+                        <div class="small">Blood Requests</div>
+                        <h2 class="mb-0">@ViewData["TotalRequests"]</h2>
+                        <div class="mt-1">
+                            <span class="badge bg-warning text-dark">Pending: @ViewData["PendingRequests"]</span>
+                            <span class="badge bg-light text-success">Done: @ViewData["ApprovedRequests"]</span>
+                            <span class="badge bg-dark">Rejected: @ViewData["RejectedRequests"]</span>
+                        </div>
+                        <a asp-controller="Admin" asp-action="BloodRequests"
+                           class="btn btn-outline-light btn-sm mt-2">View All</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Blood Stock -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-white">
+            <h5 class="mb-0 text-danger">🩸 Live Blood Stock</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                @foreach (var stock in bloodStock)
+                {
+                    var pct = stock.UnitsAvailable > 0
+                    ? Math.Min((int)((double)stock.UnitsAvailable / (stock.MinimumThreshold * 4) * 100), 100)
+                    : 0;
+                    var color = stock.UnitsAvailable <= stock.MinimumThreshold ? "danger"
+                    : stock.UnitsAvailable <= stock.MinimumThreshold * 2 ? "warning"
+                    : "success";
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body text-center">
+                                <h5 class="text-@color fw-bold">@stock.BloodGroup</h5>
+                                <div class="progress mb-2" style="height:10px;">
+                                    <div class="progress-bar bg-@color"
+                                         role="progressbar"
+                                         style="width:@pct%"></div>
+                                </div>
+                                <p class="mb-0">
+                                    <strong>@stock.UnitsAvailable</strong> units
+                                    @if (stock.UnitsAvailable <= stock.MinimumThreshold)
+                                    {
+                                        <span class="badge bg-danger ms-1">Low!</span>
+                                    }
+                                </p>
+                                <small class="text-muted">Min: @stock.MinimumThreshold</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>

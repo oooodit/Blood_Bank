@@ -1,0 +1,162 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Hero -->
+<section style="min-height:85vh; background:linear-gradient(135deg,#fff5f5 0%,#ffe0e0 100%);"
+         class="d-flex align-items-center">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="badge bg-danger mb-3 px-3 py-2 fs-6">🩸 Blood Bank Management System</span>
+                <h1 class="display-4 fw-bold text-dark mb-3">
+                    Donate Blood. <br /><span class="text-danger">Save Lives.</span>
+                </h1>
+                <p class="lead text-muted mb-4">
+                    A role-based platform for Donors, Seekers, and Admins to manage blood donations, requests, and stock efficiently.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-controller="User" asp-action="Register" class="btn btn-danger btn-lg px-4">Get Started</a>
+                    <a asp-controller="User" asp-action="Login" class="btn btn-outline-danger btn-lg px-4">Login</a>
+                    <a asp-controller="Camp" asp-action="Index" class="btn btn-dark btn-lg px-4">View Camps</a>
+                </div>
+            </div>
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <img src="https://cdn-icons-png.flaticon.com/512/4076/4076913.png"
+                     style="width:280px; opacity:0.85;" alt="Blood Donation" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Role Cards -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="text-danger fw-bold">Who Are You?</h2>
+            <p class="text-muted">Choose your role to get started.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card shadow border-0 h-100 text-center p-4">
+                    <div class="mb-3">
+                        <img src="https://cdn-icons-png.flaticon.com/128/4076/4076913.png" height="60" alt="Donor" />
+                    </div>
+                    <h4 class="text-danger">Donor</h4>
+                    <p class="text-muted">Register, complete your profile, and track your donation history.</p>
+                    <a asp-controller="User" asp-action="Register" class="btn btn-danger mb-2">Sign Up as Donor</a>
+                    <a asp-controller="User" asp-action="Login" class="btn btn-outline-danger">Donor Login</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow border-0 h-100 text-center p-4">
+                    <div class="mb-3">
+                        <img src="https://cdn-icons-png.flaticon.com/128/15875/15875439.png" height="60" alt="Seeker" />
+                    </div>
+                    <h4 class="text-danger">Seeker</h4>
+                    <p class="text-muted">Check blood availability and request blood for yourself or a hospital.</p>
+                    <a asp-controller="User" asp-action="Register" class="btn btn-danger mb-2">Sign Up as Seeker</a>
+                    <a asp-controller="User" asp-action="Login" class="btn btn-outline-danger">Seeker Login</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow border-0 h-100 text-center p-4">
+                    <div class="mb-3">
+                        <img src="https://cdn-icons-png.flaticon.com/128/5096/5096364.png" height="60" alt="Admin" />
+                    </div>
+                    <h4 class="text-danger">Admin</h4>
+                    <p class="text-muted">Manage donors, blood requests, camps, and the full blood bank system.</p>
+                    <a asp-controller="Admin" asp-action="Login" class="btn btn-dark">Admin Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="text-danger fw-bold mb-2">How It Works</h2>
+        <p class="text-muted mb-5">Simple 3-step donation process.</p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4">
+                        <div class="display-4 mb-3">📋</div>
+                        <h5 class="text-danger">1. Register</h5>
+                        <p class="text-muted">Create your account and complete your donor profile with essential details.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4">
+                        <div class="display-4 mb-3">🏥</div>
+                        <h5 class="text-danger">2. Screen</h5>
+                        <p class="text-muted">Basic medical screening ensures the donor is healthy and eligible to donate.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body p-4">
+                        <div class="display-4 mb-3">🩸</div>
+                        <h5 class="text-danger">3. Donate</h5>
+                        <p class="text-muted">Donation is recorded, stock updates live, and next eligibility is tracked automatically.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Eligibility Checker -->
+<section class="py-5 bg-light">
+    <div class="container text-center">
+        <h2 class="text-danger fw-bold mb-2">Quick Eligibility Check</h2>
+        <p class="text-muted mb-4">Get a quick estimate — not a medical diagnosis.</p>
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card shadow border-0 p-4">
+                    <form id="eligibilityForm">
+                        <div class="mb-3 text-start">
+                            <label class="form-label fw-semibold">Your Age</label>
+                            <input type="number" class="form-control" id="age" placeholder="e.g. 25" required />
+                        </div>
+                        <div class="mb-3 text-start">
+                            <label class="form-label fw-semibold">Health Status</label>
+                            <select class="form-select" id="healthStatus">
+                                <option value="Healthy">Healthy</option>
+                                <option value="Not Healthy">Not Healthy</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-danger w-100">Check Eligibility</button>
+                    </form>
+                    <div id="result" class="mt-3 fw-semibold"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer Banner -->
+<section class="bg-danger text-white text-center py-4">
+    <div class="container">
+        <h3 class="fw-bold mb-1">Every Donation Saves Lives 🩸</h3>
+        <p class="mb-0 opacity-75">A single unit of blood can make a real difference in an emergency.</p>
+    </div>
+</section>
+
+<script>
+    document.getElementById('eligibilityForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const age = parseInt(document.getElementById('age').value);
+        const health = document.getElementById('healthStatus').value;
+        const result = document.getElementById('result');
+        if (health === 'Healthy' && age >= 18 && age <= 60) {
+            result.innerHTML = '<span class="text-success">✅ You may be eligible to donate every 56 days, subject to medical screening.</span>';
+        } else {
+            result.innerHTML = '<span class="text-danger">❌ Please consult a medical professional or blood bank staff for guidance.</span>';
+        }
+    });
+</script>

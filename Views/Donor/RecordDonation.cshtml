@@ -1,0 +1,39 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "Record Donation";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger">🩸 Record Blood Donation</h2>
+        <a asp-controller="Donor" asp-action="DonorDashboard" class="btn btn-outline-danger">Back to Dashboard</a>
+    </div>
+
+    <div class="card shadow" style="max-width:500px;">
+        <div class="card-body">
+            <p><strong>Donor:</strong> @ViewBag.DonorName</p>
+            <p><strong>Blood Group:</strong> <span class="badge bg-danger">@ViewBag.BloodGroup</span></p>
+            <hr />
+
+            <form method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>Donation Date</strong></label>
+                    <input type="date" name="donationDate" class="form-control"
+                           value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>Units Donated</strong></label>
+                    <select name="unitsDonated" class="form-select" required>
+                        <option value="1">1 Unit</option>
+                        <option value="2">2 Units</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-danger w-100">Submit Donation</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,46 @@
+﻿@model Blood_Bank.Models.BloodRequest
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-body p-5 text-center">
+                    <h2 class="text-success mb-3">Request Submitted</h2>
+                    <p class="mb-3">
+                        Your blood request has been submitted successfully.
+                    </p>
+
+                    <p class="mb-2">
+                        <strong>Requester:</strong> @Model.PatientName
+                    </p>
+                    <p class="mb-2">
+                        <strong>Blood Group:</strong> @Model.BloodGroup
+                    </p>
+                    <p class="mb-2">
+                        <strong>Units Needed:</strong> @Model.UnitsRequired
+                    </p>
+                    <p class="mb-2">
+                        <strong>Request Type:</strong> @Model.RequestType
+                    </p>
+                    <p class="mb-4">
+                        <strong>Hospital:</strong>
+                        @(string.IsNullOrWhiteSpace(Model.HospitalName) ? "N/A" : Model.HospitalName)
+                    </p>
+
+                    <div class="d-flex justify-content-center gap-2">
+                        <a asp-controller="Seekers" asp-action="Index" class="btn btn-danger">
+                            Submit Another Request
+                        </a>
+                        <a asp-controller="Seekers" asp-action="MyRequests" class="btn btn-outline-secondary">
+                            View My Requests
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

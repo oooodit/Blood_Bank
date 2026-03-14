@@ -1,0 +1,113 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+    font: 16px 'Poppins', sans-serif;
+}
+body .bg-danger{
+
+}
+
+/*.hero-section {
+    position: relative;
+    background-image: url("https://t3.ftcdn.net/jpg/05/04/36/84/360_F_504368477_XGrt6brpAmFWPfjWGnPJD9bLU6Gi35yG.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);*/ /* Darker overlay */
+/*}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 800px;
+    animation: fadeIn 1.5s ease-in-out;
+}
+
+    .hero-content h1 {
+        font-size: 4rem;
+        font-weight: bold;
+        line-height: 1.2;
+        text-transform: uppercase;
+    }
+
+    .hero-content p {
+        font-size: 1.5rem;
+        margin: 20px 0;
+    }
+
+.highlight {
+    color: #ff6347;*/ /* Tomato red for emphasis */
+/*}
+
+.btn-hero {
+    margin: 10px;
+    padding: 12px 25px;
+    font-size: 1.2rem;
+    border-radius: 25px;
+    transition: transform 0.3s, background-color 0.3s;
+}
+
+.btn-hero-danger {
+    background-color: #ff4757;
+    color: white;
+    border: none;
+}
+
+    .btn-hero-danger:hover {
+        transform: scale(1.1);
+        background-color: #e84118;
+    }
+
+.btn-hero-outline {
+    background-color: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
+    .btn-hero-outline:hover {
+        transform: scale(1.1);
+        background-color: white;
+        color: #ff4757;
+    }
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}*/

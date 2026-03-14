@@ -1,0 +1,79 @@
+﻿@model IEnumerable<Blood_Bank.Models.Camp>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var role = Context.Session.GetString("Role");
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger fw-bold mb-0">Upcoming Camps</h2>
+        @if (role == "Donor")
+        {
+            <a asp-controller="Camp" asp-action="MyRegistrations" class="btn btn-outline-danger">
+                My Camp Registrations
+            </a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">No camps are available right now.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var camp in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow h-100 border-0">
+                        <img src="https://images.hindustantimes.com/rf/image_size_640x362/HT/p2/2016/06/14/Pictures/blood-donation-camp-at-iehe_06c40a76-322c-11e6-a1a7-3aade94c5b51.jpg"
+                             class="card-img-top"
+                             alt="Camp Image"
+                             style="height:220px; object-fit:cover;" />
+
+                        <div class="card-body">
+                            <h5 class="card-title text-danger fw-bold">@camp.Name</h5>
+                            <p class="mb-2"><strong>Location:</strong> @camp.Location</p>
+                            <p class="mb-2"><strong>Starts:</strong> @camp.StartDate.ToString("dd MMM yyyy hh:mm tt")</p>
+                            <p class="mb-2"><strong>Ends:</strong> @camp.EndDate.ToString("dd MMM yyyy hh:mm tt")</p>
+                            <p class="mb-2"><strong>Organizer:</strong> @camp.Organizer</p>
+                            <p class="mb-3"><strong>Interested Donors:</strong> @(camp.Registrations?.Count ?? 0)</p>
+
+                            @if (role == "Donor")
+                            {
+                                <form asp-controller="Camp" asp-action="RegisterInterest" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@camp.CampId" />
+                                    <button type="submit" class="btn btn-danger w-100">Show Interest</button>
+                                </form>
+                            }
+                            else if (role == "Admin")
+                            {
+                                <a asp-controller="Camp" asp-action="Manage" class="btn btn-outline-danger w-100">
+                                    Manage Camps
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="User" asp-action="Login" class="btn btn-danger w-100">
+                                    Login to Show Interest
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

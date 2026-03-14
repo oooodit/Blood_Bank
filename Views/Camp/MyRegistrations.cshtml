@@ -1,0 +1,47 @@
+﻿@model IEnumerable<Blood_Bank.Models.CampRegistration>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger mb-0">My Camp Registrations</h2>
+        <a asp-controller="Camp" asp-action="Index" class="btn btn-outline-danger">View Camps</a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">You have not registered for any camp yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-danger text-center">
+                    <tr>
+                        <th>Camp Name</th>
+                        <th>Location</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Organizer</th>
+                        <th>Registered On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Camp?.Name</td>
+                            <td>@item.Camp?.Location</td>
+                            <td>@item.Camp?.StartDate.ToString("dd MMM yyyy hh:mm tt")</td>
+                            <td>@item.Camp?.EndDate.ToString("dd MMM yyyy hh:mm tt")</td>
+                            <td>@item.Camp?.Organizer</td>
+                            <td>@item.RegisteredOn.ToString("dd MMM yyyy hh:mm tt")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

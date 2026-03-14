@@ -1,0 +1,77 @@
+﻿@model Blood_Bank.Models.DonorEntity
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-danger">Donor Dashboard</h2>
+        <div>
+            <a asp-controller="User" asp-action="Logout" class="btn btn-outline-secondary me-2">Logout</a>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-danger">Back to Home</a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row g-4">
+        <!-- Profile Card -->
+        <div class="col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <h4 class="text-danger mb-3">My Profile</h4>
+                    <p><strong>Name:</strong> @Model.Name</p>
+                    <p><strong>Age:</strong> @Model.Age</p>
+                    <p><strong>Gender:</strong> @Model.Gender</p>
+                    <p>
+                        <strong>Blood Group:</strong>
+                        <span class="badge bg-danger fs-6">@Model.BloodGroup</span>
+                    </p>
+                    <p><strong>Mobile Number:</strong> @Model.ContactNo</p>
+                    <p><strong>City:</strong> @Model.City</p>
+                    <p>
+                        <strong>Status:</strong>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Active Donor</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </p>
+                    <p>
+                        <strong>Total Donations:</strong>
+                        <span class="badge bg-primary">@ViewBag.TotalDonations</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donation Status Card -->
+        <div class="col-md-6">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <h4 class="text-danger mb-3">Donation Status</h4>
+                    <p><strong>Last Donation Date:</strong> @ViewBag.LastDonationDate</p>
+                    <p><strong>Next Eligible Date:</strong> @ViewBag.NextEligibleDate</p>
+                    <p class="text-muted">
+                        A donor is generally eligible again after 56 days, subject to medical screening.
+                    </p>
+                    <a asp-controller="Donor" asp-action="RecordDonation"
+                       class="btn btn-danger mt-2">
+                        🩸 Record Blood Donation
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

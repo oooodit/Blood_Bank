@@ -1,0 +1,61 @@
+﻿@model Blood_Bank.Models.CampFormViewModel
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container py-4">
+    <div class="card shadow border-0">
+        <div class="card-body p-4">
+            <h2 class="text-danger mb-3">Edit Blood Camp</h2>
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <form asp-controller="Camp" asp-action="EditCamp" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="CampId" type="hidden" />
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Camp Name</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Location" class="form-label">Location</label>
+                    <input asp-for="Location" class="form-control" />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="StartDate" class="form-label">Start Date & Time</label>
+                    <input asp-for="StartDate" type="datetime-local" class="form-control"
+                           value="@(Model.StartDate.HasValue ? Model.StartDate.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+                    <span asp-validation-for="StartDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="EndDate" class="form-label">End Date & Time</label>
+                    <input asp-for="EndDate" type="datetime-local" class="form-control"
+                           value="@(Model.EndDate.HasValue ? Model.EndDate.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+                    <span asp-validation-for="EndDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Organizer" class="form-label">Organizer</label>
+                    <input asp-for="Organizer" class="form-control" />
+                    <span asp-validation-for="Organizer" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-danger">Update Camp</button>
+                    <a asp-controller="Camp" asp-action="Manage" class="btn btn-outline-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

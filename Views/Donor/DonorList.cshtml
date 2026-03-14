@@ -1,0 +1,46 @@
+﻿@model IEnumerable<Blood_Bank.Models.DonorModel>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+    <h2 class="text-danger mb-4">All Registered Donors</h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">No donors found.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-danger text-center">
+                    <tr>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Blood Group</th>
+                        <th>Mobile No.</th>
+                        <th>City</th>
+                        <th>Last Donation Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var donor in Model)
+                    {
+                        <tr>
+                            <td>@donor.Name</td>
+                            <td>@donor.Age</td>
+                            <td>@donor.Gender</td>
+                            <td>@donor.BloodGroup</td>
+                            <td>@donor.MobileNumber</td>
+                            <td>@donor.City</td>
+                            <td>@(donor.LastDonationDate.HasValue ? donor.LastDonationDate.Value.ToString("dd MMM yyyy") : "Not provided")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

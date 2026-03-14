@@ -1,0 +1,101 @@
+﻿@model IEnumerable<Blood_Bank.Models.BloodRequest>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container py-4">
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <h2 class="text-danger mb-4">Manage Blood Requests</h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">No blood requests found.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-danger text-center">
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Type</th>
+                        <th>Hospital</th>
+                        <th>Blood Group</th>
+                        <th>Units</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th style="width:220px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model)
+                    {
+                        var displayStatus = request.Status;
+                        var badgeClass = "bg-secondary";
+
+                        if (request.Status == "Pending")
+                        {
+                            displayStatus = "Pending";
+                            badgeClass = "bg-warning text-dark";
+                        }
+                        else if (request.Status == "Approved")
+                        {
+                            displayStatus = "Fulfilled";
+                            badgeClass = "bg-success";
+                        }
+                        else if (request.Status == "Rejected")
+                        {
+                            displayStatus = "Rejected";
+                            badgeClass = "bg-danger";
+                        }
+
+                        <tr>
+                            <td>@request.BloodRequestId</td>
+                            <td>@request.PatientName</td>
+                            <td>@request.RequestType</td>
+                            <td>@(string.IsNullOrWhiteSpace(request.HospitalName) ? "N/A" : request.HospitalName)</td>
+                            <td>@request.BloodGroup</td>
+                            <td>@request.UnitsRequired</td>
+                            <td>
+                                <span class="badge @badgeClass">@displayStatus</span>
+                            </td>
+                            <td>@request.RequestDate.ToString("dd MMM yyyy hh:mm tt")</td>
+                            <td>
+                                @if (request.Status == "Pending")
+                                {
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="ApproveRequest" asp-controller="Admin" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@request.BloodRequestId" />
+                                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                                        </form>
+
+                                        <form asp-action="RejectRequest" asp-controller="Admin" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@request.BloodRequestId" />
+                                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Already processed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

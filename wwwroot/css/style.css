@@ -1,0 +1,26 @@
+﻿.camp-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+}
+
+    .camp-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0px 10px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .camp-card img {
+        height: 200px;
+        object-fit: cover;
+    }
+
+.camp-card-body {
+    padding: 20px;
+    background-color: #fff;
+}
+
+.join-btn {
+    border-radius: 50px;
+    font-weight: bold;
+}
