@@ -1,0 +1,123 @@
+﻿@model Blood_Bank.Models.DonorEntity
+@{
+    ViewData["Title"] = "Edit Donor";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="@Url.Action("Dashboard","Admin")">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("ManageDonors","Admin")">Manage Donors</a></li>
+        <li class="breadcrumb-item active">Edit Donor</li>
+    </ol>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">✏ Edit Donor — @Model.Name</h5>
+            </div>
+            <div class="card-body">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <form asp-action="EditDonor" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="DonorEntityId" />
+                    <input type="hidden" asp-for="UserId" />
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label asp-for="Name" class="form-label fw-bold">Full Name</label>
+                            <input asp-for="Name" class="form-control" placeholder="Full name" required />
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="Age" class="form-label fw-bold">Age</label>
+                            <input asp-for="Age" type="number" min="18" max="60" class="form-control" required />
+                            <span asp-validation-for="Age" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label asp-for="Gender" class="form-label fw-bold">Gender</label>
+                            <select asp-for="Gender" class="form-select" required>
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span asp-validation-for="Gender" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="BloodGroup" class="form-label fw-bold">Blood Group</label>
+                            <select asp-for="BloodGroup" class="form-select" required>
+                                <option value="">Select</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                            <span asp-validation-for="BloodGroup" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="ContactNo" class="form-label fw-bold">Contact No.</label>
+                            <input asp-for="ContactNo" class="form-control" placeholder="10-digit mobile" required />
+                            <span asp-validation-for="ContactNo" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="City" class="form-label fw-bold">City</label>
+                            <input asp-for="City" class="form-control" placeholder="City" required />
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="LastDonationDate" class="form-label fw-bold">Last Donation Date</label>
+                            <input asp-for="LastDonationDate" type="date" class="form-control"
+                                   max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <div class="form-text">Leave blank if never donated before.</div>
+                            <span asp-validation-for="LastDonationDate" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Status</label>
+                            <div class="mt-2">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" id="isActiveSwitch" />
+                                    <label class="form-check-label" for="isActiveSwitch" id="statusLabel">
+                                        @(Model.IsActive ? "Active Donor" : "Inactive Donor")
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary w-100">💾 Save Changes</button>
+                        <a href="@Url.Action("ManageDonors","Admin")" class="btn btn-outline-secondary w-100">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const toggle = document.getElementById('isActiveSwitch');
+        const label = document.getElementById('statusLabel');
+        toggle.addEventListener('change', function () {
+            label.textContent = this.checked ? 'Active Donor' : 'Inactive Donor';
+        });
+    </script>
+}

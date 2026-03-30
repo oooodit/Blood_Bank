@@ -11,52 +11,106 @@
           crossorigin="anonymous" />
 
     <link rel="stylesheet" href="~/css/style.css" />
+
+    <style>
+        .sidebar-link {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+            .sidebar-link:hover {
+                background: rgba(255,255,255,0.15);
+                color: white;
+            }
+
+            .sidebar-link.active-nav {
+                background: rgba(255,255,255,0.25);
+                font-weight: 600;
+                color: white;
+            }
+    </style>
 </head>
 <body class="bg-light">
     <div class="d-flex">
-        <!-- Admin sidebar -->
-        <nav class="bg-danger text-white p-3" style="min-width: 220px; min-height: 100vh;">
-            <h4 class="mb-4">Admin Panel</h4>
-            <ul class="nav flex-column">
 
-                <li class="nav-item mb-2">
-                    <a class="nav-link text-white" asp-controller="Admin" asp-action="Dashboard">
-                        Dashboard
+        <!-- Admin Sidebar -->
+        <nav class="bg-danger text-white p-3 d-flex flex-column"
+             style="min-width: 220px; min-height: 100vh;">
+            <h5 class="mb-1 fw-bold">🩸 Admin Panel</h5>
+            <small class="text-white-50 mb-4">Blood Bank Management</small>
+
+            <ul class="nav flex-column gap-1 flex-grow-1">
+
+                <li class="nav-item">
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Dashboard" ? "active-nav" : "")"
+                       asp-controller="Admin" asp-action="Dashboard">
+                        📊 Dashboard
                     </a>
                 </li>
 
-                <li class="nav-item mb-2">
-                    <a class="nav-link text-white" asp-controller="Camp" asp-action="Manage">
-                        Manage Camps
+                <li class="nav-item">
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "ManageDonors" || ViewContext.RouteData.Values["action"]?.ToString() == "EditDonor" ? "active-nav" : "")"
+                       asp-controller="Admin" asp-action="ManageDonors">
+                        👥 Manage Donors
                     </a>
                 </li>
 
-                <li class="nav-item mb-2">
-                    <a class="nav-link text-white" asp-controller="Donor" asp-action="DonorList">
-                        Donors
+                <li class="nav-item">
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "BloodRequests" ? "active-nav" : "")"
+                       asp-controller="Admin" asp-action="BloodRequests">
+                        📋 Blood Requests
                     </a>
                 </li>
 
-                <li class="nav-item mb-2">
-                    <a class="nav-link text-white" asp-controller="Admin" asp-action="BloodRequests">
-                        Blood Requests
+                <li class="nav-item">
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Manage" ? "active-nav" : "")"
+                       asp-controller="Camp" asp-action="Manage">
+                        🏕 Manage Camps
                     </a>
                 </li>
 
-                <!-- Reserved for future: Blood Stock, Reports, Notifications -->
+                <li class="nav-item">
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "DonorList" ? "active-nav" : "")"
+                       asp-controller="Donor" asp-action="DonorList">
+                        📄 Donor List (Public)
+                    </a>
+                </li>
+
             </ul>
+
+            <!-- Bottom logout -->
+            <div class="mt-auto pt-3 border-top border-danger-subtle">
+                <a asp-controller="Admin" asp-action="Logout"
+                   class="sidebar-link text-center"
+                   onclick="return confirm('Are you sure you want to logout?')">
+                    🚪 Logout
+                </a>
+            </div>
         </nav>
 
-        <!-- Main admin content -->
+        <!-- Main Content -->
         <div class="flex-grow-1">
             <header class="bg-white shadow-sm p-3 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Blood Bank Admin</h5>
+                <div>
+                    <h5 class="mb-0 fw-bold">Blood Bank Management System</h5>
+                    <small class="text-muted">
+                        Welcome, <strong>@Context.Session.GetString("Username")</strong>
+                        &nbsp;|&nbsp; Role: Admin
+                    </small>
+                </div>
                 <div class="d-flex gap-2">
-                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                        Back to Site
+                    <a asp-controller="Home" asp-action="Index"
+                       class="btn btn-outline-secondary btn-sm">
+                        🌐 Back to Site
                     </a>
-                    <a asp-controller="Admin" asp-action="Logout" class="btn btn-outline-danger btn-sm">
-                        Logout
+                    <a asp-controller="Admin" asp-action="Logout"
+                       class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to logout?')">
+                        🚪 Logout
                     </a>
                 </div>
             </header>
@@ -64,7 +118,12 @@
             <main class="p-4">
                 @RenderBody()
             </main>
+
+            <footer class="text-center text-muted small py-3 border-top">
+                Blood Bank Management System &copy; @DateTime.Now.Year — Admin Panel
+            </footer>
         </div>
+
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"

@@ -1,0 +1,52 @@
+﻿@model Blood_Bank.Models.BloodStock
+@{
+    ViewData["Title"] = "Edit Blood Stock";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="@Url.Action("Dashboard","Admin")">Dashboard</a></li>
+        <li class="breadcrumb-item active">Edit Blood Stock</li>
+    </ol>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">✏ Edit Blood Stock — @Model.BloodGroup</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="EditBloodStock" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="BloodStockId" />
+                    <input type="hidden" asp-for="BloodGroup" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Blood Group</label>
+                        <input type="text" class="form-control" value="@Model.BloodGroup" disabled />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UnitsAvailable" class="form-label fw-bold">Units Available</label>
+                        <input asp-for="UnitsAvailable" type="number" min="0" class="form-control" required />
+                        <span asp-validation-for="UnitsAvailable" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MinimumThreshold" class="form-label fw-bold">Minimum Threshold</label>
+                        <input asp-for="MinimumThreshold" type="number" min="1" class="form-control" required />
+                        <span asp-validation-for="MinimumThreshold" class="text-danger small"></span>
+                        <div class="form-text">Alert will show if units drop below this value.</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger w-100">💾 Save Changes</button>
+                        <a href="@Url.Action("Dashboard","Admin")" class="btn btn-outline-secondary w-100">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

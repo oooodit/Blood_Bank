@@ -45,7 +45,6 @@ namespace Blood_Bank.Controllers
             HttpContext.Session.SetInt32("UserId", admin.UserId);
             HttpContext.Session.SetString("Username", admin.Username);
             HttpContext.Session.SetString("Role", admin.Role);
-
             return RedirectToAction("Dashboard");
         }
 
@@ -63,7 +62,6 @@ namespace Blood_Bank.Controllers
             ViewData["RejectedRequests"] = _context.BloodRequests.Count(r => r.Status == "Rejected");
             ViewData["TotalUnits"] = _context.BloodStock.Sum(s => s.UnitsAvailable);
             ViewData["BloodStock"] = _context.BloodStock.OrderBy(s => s.BloodGroup).ToList();
-
             return View();
         }
 
@@ -75,6 +73,9 @@ namespace Blood_Bank.Controllers
             var requests = _context.BloodRequests
                 .OrderByDescending(r => r.RequestDate)
                 .ToList();
+
+            ViewData["BloodStockDict"] = _context.BloodStock
+                .ToDictionary(s => s.BloodGroup, s => s.UnitsAvailable);
 
             return View(requests);
         }
@@ -89,21 +90,23 @@ namespace Blood_Bank.Controllers
             var request = _context.BloodRequests.FirstOrDefault(r => r.BloodRequestId == id);
             if (request == null) return RedirectToAction("BloodRequests");
 
-            // ✅ Deduct from BloodStock when approving
-            var stock = _context.BloodStock
-                .FirstOrDefault(s => s.BloodGroup == request.BloodGroup);
+            var stock = _context.BloodStock.FirstOrDefault(s => s.BloodGroup == request.BloodGroup);
 
-            if (stock != null && stock.UnitsAvailable >= request.UnitsRequired)
+            if (stock == null || stock.UnitsAvailable == 0)
             {
-                stock.UnitsAvailable -= request.UnitsRequired;
-                stock.LastUpdatedDate = DateTime.Now;
-                _context.BloodStock.Update(stock);
-            }
-            else
-            {
-                TempData["Error"] = $"Not enough {request.BloodGroup} units in stock to approve this request!";
+                TempData["Error"] = $"Cannot approve: No {request.BloodGroup} blood units available in stock!";
                 return RedirectToAction("BloodRequests");
             }
+
+            if (stock.UnitsAvailable < request.UnitsRequired)
+            {
+                TempData["Error"] = $"Cannot approve: Only {stock.UnitsAvailable} unit(s) of {request.BloodGroup} available, but {request.UnitsRequired} unit(s) required!";
+                return RedirectToAction("BloodRequests");
+            }
+
+            stock.UnitsAvailable -= request.UnitsRequired;
+            stock.LastUpdatedDate = DateTime.Now;
+            _context.BloodStock.Update(stock);
 
             request.Status = "Approved";
             request.ProcessedByUserId = HttpContext.Session.GetInt32("UserId");
@@ -131,6 +134,118 @@ namespace Blood_Bank.Controllers
 
             TempData["Error"] = "Request rejected.";
             return RedirectToAction("BloodRequests");
+        }
+
+        // ── EDIT BLOOD STOCK ──────────────────────────────────────
+        [HttpGet]
+        public IActionResult EditBloodStock(int id)
+        {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login");
+
+            var stock = _context.BloodStock.FirstOrDefault(s => s.BloodStockId == id);
+            if (stock == null) return RedirectToAction("Dashboard");
+            return View(stock);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EditBloodStock(BloodStock model)
+        {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login");
+
+            if (!ModelState.IsValid) return View(model);
+
+            var stock = _context.BloodStock.FirstOrDefault(s => s.BloodStockId == model.BloodStockId);
+            if (stock == null) return RedirectToAction("Dashboard");
+
+            if (model.UnitsAvailable < 0)
+            {
+                ModelState.AddModelError("UnitsAvailable", "Units cannot be negative.");
+                return View(model);
+            }
+
+            stock.UnitsAvailable = model.UnitsAvailable;
+            stock.MinimumThreshold = model.MinimumThreshold;
+            stock.LastUpdatedDate = DateTime.Now;
+            _context.SaveChanges();
+
+            TempData["Success"] = $"{stock.BloodGroup} blood stock updated successfully!";
+            return RedirectToAction("Dashboard");
+        }
+
+        // ── MANAGE DONORS ─────────────────────────────────────────
+        public IActionResult ManageDonors()
+        {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login");
+
+            var donors = _context.Donors.OrderBy(d => d.Name).ToList();
+            return View(donors);
+        }
+
+        [HttpGet]
+        public IActionResult EditDonor(int id)
+        {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login");
+
+            var donor = _context.Donors.FirstOrDefault(d => d.DonorEntityId == id);
+            if (donor == null)
+            {
+                TempData["Error"] = "Donor not found.";
+                return RedirectToAction("ManageDonors");
+            }
+            return View(donor);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EditDonor(DonorEntity model)
+        {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login");
+
+            if (!ModelState.IsValid) return View(model);
+
+            var donor = _context.Donors.FirstOrDefault(d => d.DonorEntityId == model.DonorEntityId);
+            if (donor == null)
+            {
+                TempData["Error"] = "Donor not found.";
+                return RedirectToAction("ManageDonors");
+            }
+
+            donor.Name = model.Name;
+            donor.Age = model.Age;
+            donor.Gender = model.Gender;
+            donor.BloodGroup = model.BloodGroup;
+            donor.ContactNo = model.ContactNo;
+            donor.City = model.City;
+            donor.LastDonationDate = model.LastDonationDate;
+            donor.IsActive = model.IsActive;
+
+            _context.SaveChanges();
+
+            TempData["Success"] = $"Donor '{donor.Name}' updated successfully!";
+            return RedirectToAction("ManageDonors");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ToggleDonorStatus(int id)
+        {
+            if (HttpContext.Session.GetString("Role") != "Admin")
+                return RedirectToAction("Login");
+
+            var donor = _context.Donors.FirstOrDefault(d => d.DonorEntityId == id);
+            if (donor == null) return RedirectToAction("ManageDonors");
+
+            donor.IsActive = !donor.IsActive;
+            _context.SaveChanges();
+
+            TempData["Success"] = $"Donor '{donor.Name}' has been {(donor.IsActive ? "activated" : "deactivated")}.";
+            return RedirectToAction("ManageDonors");
         }
 
         public IActionResult Logout()

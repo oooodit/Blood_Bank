@@ -1,101 +1,125 @@
 ﻿@model IEnumerable<Blood_Bank.Models.BloodRequest>
-
+@using System.Text.Json
 @{
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    var stockDict = ViewData["BloodStockDict"] as Dictionary<string, int> ?? new Dictionary<string, int>();
 }
 
-<div class="container py-4">
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success">@TempData["Success"]</div>
-    }
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger">@TempData["Error"]</div>
-    }
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
 
-    <h2 class="text-danger mb-4">Manage Blood Requests</h2>
+<h4 class="mb-4">📋 Manage Blood Requests</h4>
 
-    @if (Model == null || !Model.Any())
-    {
-        <div class="alert alert-info">No blood requests found.</div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped align-middle">
-                <thead class="table-danger text-center">
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">No blood requests found.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Type</th>
+                    <th>Hospital</th>
+                    <th>Blood Group</th>
+                    <th>Units Req.</th>
+                    <th>Stock Available</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    var displayStatus = request.Status;
+                    var badgeClass = "bg-secondary";
+                    if (request.Status == "Pending") { displayStatus = "Pending"; badgeClass = "bg-warning text-dark"; }
+                    else if (request.Status == "Approved") { displayStatus = "Fulfilled"; badgeClass = "bg-success"; }
+                    else if (request.Status == "Rejected") { displayStatus = "Rejected"; badgeClass = "bg-danger"; }
+
+                    var availableUnits = stockDict.ContainsKey(request.BloodGroup) ? stockDict[request.BloodGroup] : 0;
+                    var stockBadge = availableUnits == 0 ? "bg-danger" : availableUnits < request.UnitsRequired ? "bg-warning text-dark" : "bg-success";
+
                     <tr>
-                        <th>ID</th>
-                        <th>Patient</th>
-                        <th>Type</th>
-                        <th>Hospital</th>
-                        <th>Blood Group</th>
-                        <th>Units</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th style="width:220px;">Action</th>
+                        <td>@request.BloodRequestId</td>
+                        <td>@request.PatientName</td>
+                        <td>@request.RequestType</td>
+                        <td>@(string.IsNullOrWhiteSpace(request.HospitalName) ? "N/A" : request.HospitalName)</td>
+                        <td><span class="badge bg-danger">@request.BloodGroup</span></td>
+                        <td>@request.UnitsRequired</td>
+                        <td><span class="badge @stockBadge">@availableUnits units</span></td>
+                        <td><span class="badge @badgeClass">@displayStatus</span></td>
+                        <td>@request.RequestDate.ToString("dd MMM yyyy hh:mm tt")</td>
+                        <td>
+                            @if (request.Status == "Pending")
+                            {
+                                <form asp-action="ApproveRequest" method="post" class="d-inline approve-form"
+                                      data-blood-group="@request.BloodGroup"
+                                      data-units-required="@request.UnitsRequired"
+                                      data-units-available="@availableUnits">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@request.BloodRequestId" />
+                                    <button type="submit" class="btn btn-success btn-sm">✔ Approve</button>
+                                </form>
+                                <form asp-action="RejectRequest" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@request.BloodRequestId" />
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Are you sure you want to reject this request?')">
+                                        ✖ Reject
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Already processed</span>
+                            }
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var request in Model)
-                    {
-                        var displayStatus = request.Status;
-                        var badgeClass = "bg-secondary";
+                }
+            </tbody>
+        </table>
+    </div>
+}
 
-                        if (request.Status == "Pending")
-                        {
-                            displayStatus = "Pending";
-                            badgeClass = "bg-warning text-dark";
-                        }
-                        else if (request.Status == "Approved")
-                        {
-                            displayStatus = "Fulfilled";
-                            badgeClass = "bg-success";
-                        }
-                        else if (request.Status == "Rejected")
-                        {
-                            displayStatus = "Rejected";
-                            badgeClass = "bg-danger";
-                        }
+@section Scripts {
+    <script>
+        document.querySelectorAll('.approve-form').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                var bloodGroup = form.getAttribute('data-blood-group');
+                var unitsRequired = parseInt(form.getAttribute('data-units-required'));
+                var unitsAvailable = parseInt(form.getAttribute('data-units-available'));
 
-                        <tr>
-                            <td>@request.BloodRequestId</td>
-                            <td>@request.PatientName</td>
-                            <td>@request.RequestType</td>
-                            <td>@(string.IsNullOrWhiteSpace(request.HospitalName) ? "N/A" : request.HospitalName)</td>
-                            <td>@request.BloodGroup</td>
-                            <td>@request.UnitsRequired</td>
-                            <td>
-                                <span class="badge @badgeClass">@displayStatus</span>
-                            </td>
-                            <td>@request.RequestDate.ToString("dd MMM yyyy hh:mm tt")</td>
-                            <td>
-                                @if (request.Status == "Pending")
-                                {
-                                    <div class="d-flex gap-2">
-                                        <form asp-action="ApproveRequest" asp-controller="Admin" method="post">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@request.BloodRequestId" />
-                                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
-                                        </form>
+                if (unitsAvailable === 0) {
+                    e.preventDefault();
+                    alert('⚠ Cannot Approve!\n\nBlood Group: ' + bloodGroup + '\nAvailable Units: 0\n\nThere is NO blood stock available to fulfil this request. Please update stock first.');
+                    return false;
+                }
 
-                                        <form asp-action="RejectRequest" asp-controller="Admin" method="post">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@request.BloodRequestId" />
-                                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
-                                        </form>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <span class="text-muted">Already processed</span>
-                                }
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
-</div>
+                if (unitsAvailable < unitsRequired) {
+                    e.preventDefault();
+                    alert('⚠ Insufficient Stock!\n\nBlood Group: ' + bloodGroup + '\nRequired: ' + unitsRequired + ' units\nAvailable: ' + unitsAvailable + ' units\n\nNot enough blood units to fulfil this request.');
+                    return false;
+                }
+
+                return confirm('Approve this request?\n\nBlood Group: ' + bloodGroup + '\nUnits to deduct: ' + unitsRequired + '\nRemaining after approval: ' + (unitsAvailable - unitsRequired));
+            });
+        });
+    </script>
+}
