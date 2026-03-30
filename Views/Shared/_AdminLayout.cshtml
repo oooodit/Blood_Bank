@@ -74,9 +74,23 @@
                 </li>
 
                 <li class="nav-item">
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "CampRegistrations" ? "active-nav" : "")"
+                       asp-controller="Admin" asp-action="CampRegistrations">
+                        🏕👥 Camp Registrations
+                    </a>
+                </li>
+
+                <li class="nav-item">
                     <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "DonorList" ? "active-nav" : "")"
                        asp-controller="Donor" asp-action="DonorList">
                         📄 Donor List (Public)
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="sidebar-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Reports" ? "active-nav" : "")"
+                       asp-controller="Admin" asp-action="Reports">
+                        📈 Reports
                     </a>
                 </li>
 

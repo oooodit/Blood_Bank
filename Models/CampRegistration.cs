@@ -7,7 +7,7 @@
         public int UserId { get; set; }              // FK -> User
         public DateTime RegisteredOn { get; set; } = DateTime.Now;
 
-        public Camp Camp { get; set; }
-        public User User { get; set; }
+        public Camp? Camp { get; set; }
+        public User? User { get; set; }
     }
 }
